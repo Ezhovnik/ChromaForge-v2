@@ -26,7 +26,7 @@ uint ShaderProgram::getUniformLocation(const std::string& name) {
 
     if (loc == -1) {
         if (warnedUniforms.find(name) == warnedUniforms.end()) {
-            logger.warning() << "Failed to find uniform variable '" << name << "'";
+            logger.warning() << "(Shader " << id << ")" << " Failed to find uniform variable '" << name << "'";
             warnedUniforms.insert(name);
         }
     }

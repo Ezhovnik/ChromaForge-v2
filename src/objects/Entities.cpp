@@ -351,14 +351,13 @@ void Entities::preparePhysics(float delta) {
     auto& physics = *level.physics;
     auto& hitboxes = physics.getHitboxesWriteable();
     auto& solidHitboxes = physics.getSolidHitboxesWriteable();
+    auto& sensors = physics.getSensorsWriteable();
+    sensors.clear();
 
     if (int parts = sensorsSparkClock.update(delta)) {
         for (int i = 0; i < parts; ++i) {
             auto part = sensorsSparkClock.convertPart(i);
             auto allParts = sensorsSparkClock.getParts();
-
-            auto& sensors = physics.getSensorsWriteable();
-            sensors.clear();
 
             auto view = registry->view<EntityId, Transform, Rigidbody>();
             for (auto [entity, eid, transform, rigidbody] : view.each()) {
