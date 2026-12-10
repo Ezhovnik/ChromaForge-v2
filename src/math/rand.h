@@ -122,34 +122,38 @@ namespace util {
      */
     class PseudoRandom {
     private:
-        ushort seed; ///< 16-битное состояние.
+        uint32_t seed; ///< 16-битное состояние.
     public:
-        PseudoRandom(unsigned short seed) : seed(seed) {}
+        explicit PseudoRandom(uint32_t seed) : seed(seed) {}
 
         /**
          * @brief Конструктор, инициализирующий seed текущим временем.
          */
-        PseudoRandom() {seed = static_cast<unsigned short>(time(nullptr));}
+        PseudoRandom() {seed = static_cast<uint32_t>(time(nullptr));}
 
         /**
          * @brief Генерирует следующее 16-битное псевдослучайное число.
          * @return Значение в диапазоне 0..65535.
          */
-        int rand() {
-            seed = (seed + 0x7ed5 + (seed << 6));
-            seed = (seed ^ 0xc23c ^ (seed >> 9));
-            seed = (seed + 0x1656 + (seed << 3));
-            seed = ((seed + 0xa264) ^ (seed << 4));
-            seed = (seed + 0xfd70 - (seed << 3));
-            seed = (seed ^ 0xba49 ^ (seed >> 8));
+        uint32_t rand() {
+            seed += 0x7ed55d16u;
+            seed ^= seed >> 16;
+            seed *= 0x21f0aaadu;
+            seed ^= seed >> 15;
+            seed *= 0x735a2d97u;
+            seed ^= seed >> 15;
 
-            return static_cast<int>(seed);
+            return seed;
         }
 
-        void rand(unsigned char* dst, size_t n) {
-            for (size_t i = 0; i < n; ++i) {
-                dst[i] = rand();
-            }
+        uint32_t randU32() {
+            return rand();
+        }
+
+        uint64_t randU64() {
+            uint64_t x = randU32();
+            uint64_t y = randU32();
+            return (x << 32) | y;
         }
 
         /**
@@ -157,15 +161,7 @@ namespace util {
          * @return Случайное число в диапазоне int32.
          */
         int32_t rand32() {
-            return (rand() << 16) | rand();
-        }
-
-        /**
-         * @brief Генерирует 32-битное беззнаковое целое.
-         * @return Случайное число в диапазоне uint32.
-         */
-        uint32_t randU32() {
-            return (rand() << 16) | rand();
+            return static_cast<int32_t>(randU32());
         }
 
         /**
@@ -175,13 +171,30 @@ namespace util {
         int64_t rand64() {
             uint64_t x = randU32();
             uint64_t y = randU32();
-            return (x << 32ULL) | y;
+            return static_cast<int64_t>((x << 32) | y);
         }
 
-        uint64_t randU64() {
-            uint64_t x = randU32();
-            uint64_t y = randU32();
-            return (x << 32ULL) | y;
+        void setSeed(uint32_t value) {
+            seed = value;
+            if (seed == 0) {
+                seed = 0x6d2b79f5u;
+            }
+            rand();
+        }
+
+        void setSeed(int32_t number1, int32_t number2) {
+            uint32_t a = static_cast<uint32_t>(number1);
+            uint32_t b = static_cast<uint32_t>(number2);
+
+            uint32_t x = a * 23729u;
+            uint32_t y = b * 16786u;
+
+            seed = (x ^ y ^ (a * b));
+
+            if (seed == 0) {
+                seed = 0x6d2b79f5u;
+            }
+            rand();
         }
 
         float randFloat() {
@@ -190,28 +203,6 @@ namespace util {
 
         double randDouble() {
             return randU64() / static_cast<double>(UINT64_MAX);
-        }
-
-        /**
-         * @brief Устанавливает seed по двум числам.
-         * @param number1 Первое число.
-         * @param number2 Второе число.
-         */
-        void setSeed(int number1, int number2){
-            seed = ((static_cast<ushort>(number1 * 23729) | static_cast<ushort>(number2 % 16786)) ^ static_cast<ushort>(number2 * number1));
-            rand(); // Прогон для улучшения распределения
-        }
-
-        /**
-         * @brief Устанавливает seed по одному числу.
-         * @param number Исходное значение для инициализации.
-         */
-        void setSeed(long number) {
-            number = util::shuffle_bits_step(number, 0x2222222222222222ull, 1);
-            number = util::shuffle_bits_step(number, 0x0c0c0c0c0c0c0c0cull, 2);
-            number = util::shuffle_bits_step(number, 0x00f000f000f000f0ull, 4);
-            seed = number;
-            rand();
         }
     };
 } // namespace util
