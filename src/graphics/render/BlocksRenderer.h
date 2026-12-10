@@ -219,6 +219,9 @@ private:
      * @return true, если грань должна быть отрисована.
      */
     bool isOpen(const glm::ivec3& pos, const Block& def, const Variant& variant) const {
+        if (pos.y >= CHUNK_HEIGHT) {
+            return true;
+        }
         const auto& vox = voxelsBuffer->pickBlock(
             chunk->chunk_x * CHUNK_WIDTH + pos.x,
             pos.y,
