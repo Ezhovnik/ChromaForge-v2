@@ -101,8 +101,9 @@ void Container::activate(float delta) {
 
 void Container::scrolled(int value) {
     auto size = getSize();
-    int diff = (actualLengthY > size.y ? actualLengthY - size.y : actualLengthX - size.x);
-    int& scroll = (actualLengthY > size.y ? scrollY : scrollX);
+    bool isVertival = mainScrollDir == Orientation::Vertical;
+    int diff = (isVertival ? actualLengthY - size.y : actualLengthX - size.x);
+    int& scroll = (isVertival ? scrollY : scrollX);
     if (scroll < 0 && diff <= 0) scroll = 0;
 
     if (diff > 0 && scrollable) {
@@ -207,6 +208,7 @@ void Container::setSize(const glm::vec2& size) {
     for (auto& node : nodes) {
         node->reposition();
     }
+    scrolled(0);
 }
 
 int Container::getScrollStep() const {
